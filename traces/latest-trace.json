@@ -1,0 +1,186 @@
+{
+  "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+  "service": "clausetrace-agents",
+  "live_sentry_connected": false,
+  "total_spans": 10,
+  "error_count": 1,
+  "total_input_tokens": 344,
+  "total_output_tokens": 313,
+  "spans": [
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "cdc08eb494c3cbfe",
+      "parent_span_id": null,
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent ClauseTraceOrchestrator",
+      "attributes": {
+        "gen_ai.agent.name": "ClauseTraceOrchestrator",
+        "gen_ai.system": "clausetrace-deterministic",
+        "gen_ai.request.model": "clausetrace-policy-v1",
+        "clausetrace.final_grade": "CRITICAL"
+      },
+      "status": "ok",
+      "start_offset_ms": 1,
+      "duration_ms": 2.205,
+      "error": null
+    },
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "24d5ac6ab7ca4064",
+      "parent_span_id": "cdc08eb494c3cbfe",
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent IntakeTriageAgent",
+      "attributes": {
+        "gen_ai.agent.name": "IntakeTriageAgent",
+        "gen_ai.request.model": "clausetrace-triage-v1",
+        "gen_ai.usage.input_tokens": 57,
+        "gen_ai.usage.output_tokens": 28
+      },
+      "status": "ok",
+      "start_offset_ms": 1,
+      "duration_ms": 0.345,
+      "error": null
+    },
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "9c6970f73a48d045",
+      "parent_span_id": "24d5ac6ab7ca4064",
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool extract_clauses",
+      "attributes": {
+        "gen_ai.tool.name": "extract_clauses",
+        "gen_ai.tool.input_chars": 228,
+        "gen_ai.tool.output_count": 2
+      },
+      "status": "ok",
+      "start_offset_ms": 2,
+      "duration_ms": 0.166,
+      "error": null
+    },
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "dfc8bc2a82011bcb",
+      "parent_span_id": "cdc08eb494c3cbfe",
+      "op": "gen_ai.handoff",
+      "name": "handoff IntakeTriageAgent -> RiskAuditAgent",
+      "attributes": {
+        "gen_ai.handoff.from": "IntakeTriageAgent",
+        "gen_ai.handoff.to": "RiskAuditAgent",
+        "gen_ai.handoff.items": 2
+      },
+      "status": "ok",
+      "start_offset_ms": 2,
+      "duration_ms": 0.027,
+      "error": null
+    },
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "02dce6076e71189c",
+      "parent_span_id": "cdc08eb494c3cbfe",
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent RiskAuditAgent",
+      "attributes": {
+        "gen_ai.agent.name": "RiskAuditAgent",
+        "gen_ai.request.model": "clausetrace-auditor-v1",
+        "gen_ai.usage.input_tokens": 137,
+        "gen_ai.usage.output_tokens": 150,
+        "clausetrace.risk_score": 95
+      },
+      "status": "ok",
+      "start_offset_ms": 2,
+      "duration_ms": 1.081,
+      "error": null
+    },
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "38719830121bf6c4",
+      "parent_span_id": "02dce6076e71189c",
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool scan_legal_redlines",
+      "attributes": {
+        "gen_ai.tool.name": "scan_legal_redlines",
+        "gen_ai.tool.attempt": 1
+      },
+      "status": "internal_error",
+      "start_offset_ms": 2,
+      "duration_ms": 0.132,
+      "error": {
+        "name": "Error",
+        "message": "Simulated policy-store timeout (ETIMEDOUT) on attempt 1"
+      }
+    },
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "235f72e672b25531",
+      "parent_span_id": "02dce6076e71189c",
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool scan_legal_redlines",
+      "attributes": {
+        "gen_ai.tool.name": "scan_legal_redlines",
+        "gen_ai.tool.attempt": 2,
+        "gen_ai.tool.findings_count": 5
+      },
+      "status": "ok",
+      "start_offset_ms": 2,
+      "duration_ms": 0.14,
+      "error": null
+    },
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "c6f91b4af5616a1f",
+      "parent_span_id": "02dce6076e71189c",
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool hash_clause",
+      "attributes": {
+        "gen_ai.tool.name": "hash_clause",
+        "gen_ai.tool.digest_prefix": "5527e93cf1e2"
+      },
+      "status": "ok",
+      "start_offset_ms": 2,
+      "duration_ms": 0.585,
+      "error": null
+    },
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "6d7490dd96b34ac1",
+      "parent_span_id": "cdc08eb494c3cbfe",
+      "op": "gen_ai.handoff",
+      "name": "handoff RiskAuditAgent -> RemediationDrafterAgent",
+      "attributes": {
+        "gen_ai.handoff.from": "RiskAuditAgent",
+        "gen_ai.handoff.to": "RemediationDrafterAgent",
+        "clausetrace.risk_score": 95
+      },
+      "status": "ok",
+      "start_offset_ms": 3,
+      "duration_ms": 0.027,
+      "error": null
+    },
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "11f45ea16f698096",
+      "parent_span_id": "cdc08eb494c3cbfe",
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent RemediationDrafterAgent",
+      "attributes": {
+        "gen_ai.agent.name": "RemediationDrafterAgent",
+        "gen_ai.request.model": "clausetrace-drafter-v1",
+        "gen_ai.usage.input_tokens": 150,
+        "gen_ai.usage.output_tokens": 135
+      },
+      "status": "ok",
+      "start_offset_ms": 3,
+      "duration_ms": 0.078,
+      "error": null
+    }
+  ],
+  "errors": [
+    {
+      "trace_id": "9ba6516a945402f5bfc9f14b4b863227",
+      "span_id": "38719830121bf6c4",
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool scan_legal_redlines",
+      "message": "Simulated policy-store timeout (ETIMEDOUT) on attempt 1"
+    }
+  ]
+}

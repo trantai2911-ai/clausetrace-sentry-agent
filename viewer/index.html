@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClauseTrace AI — Sentry OpenTelemetry gen_ai.* Trace Waterfall</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #171a24;
+      --border: #2a2f42;
+      --text: #e6e9f2;
+      --muted: #8e96b0;
+      --agent: #7c5cff;
+      --tool: #22c55e;
+      --handoff: #38bdf8;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 24px; }
+    .sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+    .card .lbl { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .card .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .val.err { color: var(--err); }
+    .val.ok { color: var(--tool); }
+    .board { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .board-head {
+      display: flex; justify-content: space-between; align-items: center; padding: 14px 18px;
+      border-bottom: 1px solid var(--border); font-weight: 600;
+    }
+    .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+    .row {
+      display: grid; grid-template-columns: 340px 1fr 90px; align-items: center;
+      padding: 10px 18px; border-bottom: 1px solid #202436; cursor: pointer;
+    }
+    .row:hover { background: #1e2233; }
+    .row.active { background: #232840; }
+    .op-tag {
+      display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 5px;
+      font-family: ui-monospace, monospace; margin-right: 8px;
+    }
+    .op-agent { background: rgba(124,92,255,0.2); color: #b8a5ff; }
+    .op-tool { background: rgba(34,197,94,0.2); color: #86efac; }
+    .op-handoff { background: rgba(56,189,248,0.2); color: #7dd3fc; }
+    .op-err { background: rgba(239,68,68,0.22); color: #fca5a5; }
+    .bar-track { position: relative; height: 18px; background: #11131d; border-radius: 4px; overflow: hidden; }
+    .bar { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; min-width: 6px; }
+    .dur { text-align: right; font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }
+    .detail {
+      margin-top: 18px; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 12px; padding: 16px 18px;
+    }
+    pre {
+      margin: 10px 0 0; background: #0c0e14; border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; overflow: auto; font-size: 12px; color: #cbd5e1;
+    }
+    .controls { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; }
+    input[type=file] { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>ClauseTrace AI — Agent Trace Waterfall</h1>
+    <p class="sub">Sentry AI Agent Monitoring (<code>gen_ai.invoke_agent</code>, <code>gen_ai.execute_tool</code>, <code>gen_ai.handoff</code>) · Fault Injection &amp; Retry Inspector</p>
+
+    <div class="controls">
+      <label style="font-size:13px;color:var(--muted)">Load trace JSON:</label>
+      <input type="file" id="fileInput" accept=".json" />
+    </div>
+
+    <div class="cards" id="cards"></div>
+
+    <div class="board">
+      <div class="board-head">
+        <span id="traceTitle">Trace Waterfall</span>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--agent)"></i>invoke_agent</span>
+          <span><i class="dot" style="background:var(--tool)"></i>execute_tool</span>
+          <span><i class="dot" style="background:var(--handoff)"></i>handoff</span>
+          <span><i class="dot" style="background:var(--err)"></i>error</span>
+        </div>
+      </div>
+      <div id="rows"></div>
+    </div>
+
+    <div class="detail" id="detail">
+      <strong>Span Attributes &amp; Error Context</strong>
+      <pre id="detailJson">Click any span row above to inspect its OpenTelemetry gen_ai.* attributes.</pre>
+    </div>
+  </div>
+
+  <script>
+    const SAMPLE_TRACE = {
+      trace_id: "9ba6516a945402f5bfc9f14b4b863227",
+      service: "clausetrace-agents",
+      live_sentry_connected: false,
+      total_spans: 10,
+      error_count: 1,
+      total_input_tokens: 344,
+      total_output_tokens: 313,
+      spans: [
+        { span_id: "cdc08eb494c3cbfe", parent_span_id: null, op: "gen_ai.invoke_agent", name: "invoke_agent ClauseTraceOrchestrator", status: "ok", start_offset_ms: 0, duration_ms: 2.205, attributes: { "gen_ai.agent.name": "ClauseTraceOrchestrator", "clausetrace.final_grade": "CRITICAL" } },
+        { span_id: "24d5ac6ab7ca4064", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.invoke_agent", name: "invoke_agent IntakeTriageAgent", status: "ok", start_offset_ms: 0.05, duration_ms: 0.345, attributes: { "gen_ai.usage.input_tokens": 57, "gen_ai.usage.output_tokens": 28 } },
+        { span_id: "9c6970f73a48d045", parent_span_id: "24d5ac6ab7ca4064", op: "gen_ai.execute_tool", name: "execute_tool extract_clauses", status: "ok", start_offset_ms: 0.12, duration_ms: 0.166, attributes: { "gen_ai.tool.name": "extract_clauses", "gen_ai.tool.output_count": 2 } },
+        { span_id: "dfc8bc2a82011bcb", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.handoff", name: "handoff IntakeTriageAgent -> RiskAuditAgent", status: "ok", start_offset_ms: 0.42, duration_ms: 0.027, attributes: { "gen_ai.handoff.items": 2 } },
+        { span_id: "02dce6076e71189c", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.invoke_agent", name: "invoke_agent RiskAuditAgent", status: "ok", start_offset_ms: 0.46, duration_ms: 1.081, attributes: { "gen_ai.usage.input_tokens": 137, "gen_ai.usage.output_tokens": 150, "clausetrace.risk_score": 95 } },
+        { span_id: "38719830121bf6c4", parent_span_id: "02dce6076e71189c", op: "gen_ai.execute_tool", name: "execute_tool scan_legal_redlines (attempt 1)", status: "internal_error", start_offset_ms: 0.52, duration_ms: 0.132, attributes: { "gen_ai.tool.attempt": 1 }, error: { name: "Error", message: "Simulated policy-store timeout (ETIMEDOUT) on attempt 1" } },
+        { span_id: "235f72e672b25531", parent_span_id: "02dce6076e71189c", op: "gen_ai.execute_tool", name: "execute_tool scan_legal_redlines (attempt 2)", status: "ok", start_offset_ms: 0.72, duration_ms: 0.241, attributes: { "gen_ai.tool.attempt": 2, "gen_ai.tool.flags_found": 3 } },
+        { span_id: "b11e409d7a3110ab", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.handoff", name: "handoff RiskAuditAgent -> RemediationDrafterAgent", status: "ok", start_offset_ms: 1.56, duration_ms: 0.022, attributes: { "gen_ai.handoff.risk_score": 95 } },
+        { span_id: "e8f3a11092cd87b2", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.invoke_agent", name: "invoke_agent RemediationDrafterAgent", status: "ok", start_offset_ms: 1.60, duration_ms: 0.56, attributes: { "gen_ai.usage.input_tokens": 150, "gen_ai.usage.output_tokens": 135 } },
+        { span_id: "f902d7c410ab345e", parent_span_id: "e8f3a11092cd87b2", op: "gen_ai.execute_tool", name: "execute_tool draft_fallback_clauses", status: "ok", start_offset_ms: 1.72, duration_ms: 0.31, attributes: { "gen_ai.tool.name": "draft_fallback_clauses", "gen_ai.tool.redlines_drafted": 3 } }
+      ]
+    };
+
+    function renderTrace(data) {
+      const spans = data.spans || [];
+      const depthMap = new Map();
+      const byId = new Map(spans.map(s => [s.span_id, s]));
+      const getDepth = (s) => {
+        if (!s || !s.parent_span_id || !byId.has(s.parent_span_id)) return 0;
+        if (depthMap.has(s.span_id)) return depthMap.get(s.span_id);
+        const d = 1 + getDepth(byId.get(s.parent_span_id));
+        depthMap.set(s.span_id, d);
+        return d;
+      };
+
+      const minStart = Math.min(...spans.map(s => s.start_offset_ms || 0), 0);
+      const maxEnd = Math.max(...spans.map(s => (s.start_offset_ms || 0) + (s.duration_ms || 0.01)), 0.1);
+      const totalSpan = Math.max(maxEnd - minStart, 0.1);
+
+      document.getElementById("traceTitle").textContent = `Trace ${data.trace_id || "local"} · ${data.service || "clausetrace-agents"}`;
+      document.getElementById("cards").innerHTML = `
+        <div class="card"><div class="lbl">Total Spans</div><div class="val">${data.total_spans ?? spans.length}</div></div>
+        <div class="card"><div class="lbl">Captured Faults</div><div class="val ${data.error_count ? 'err' : 'ok'}">${data.error_count ?? 0}</div></div>
+        <div class="card"><div class="lbl">Input Tokens</div><div class="val">${data.total_input_tokens ?? 0}</div></div>
+        <div class="card"><div class="lbl">Output Tokens</div><div class="val">${data.total_output_tokens ?? 0}</div></div>
+        <div class="card"><div class="lbl">Sentry Live DSN</div><div class="val ${data.live_sentry_connected ? 'ok' : ''}">${data.live_sentry_connected ? 'LIVE' : 'LOCAL'}</div></div>
+      `;
+
+      const rowsEl = document.getElementById("rows");
+      rowsEl.innerHTML = "";
+      spans.forEach((s, i) => {
+        const depth = getDepth(s);
+        const isErr = s.status && s.status !== "ok";
+        const color = isErr ? "var(--err)" : s.op.includes("tool") ? "var(--tool)" : s.op.includes("handoff") ? "var(--handoff)" : "var(--agent)";
+        const tagClass = isErr ? "op-err" : s.op.includes("tool") ? "op-tool" : s.op.includes("handoff") ? "op-handoff" : "op-agent";
+        const leftPct = (((s.start_offset_ms || 0) - minStart) / totalSpan) * 100;
+        const widthPct = Math.max(((s.duration_ms || 0.01) / totalSpan) * 100, 1.5);
+
+        const row = document.createElement("div");
+        row.className = "row";
+        row.innerHTML = `
+          <div style="padding-left:${depth * 18}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            <span class="op-tag ${tagClass}">${s.op.replace('gen_ai.', '')}</span>
+            <span>${s.name}</span>
+          </div>
+          <div class="bar-track"><div class="bar" style="left:${leftPct}%;width:${Math.min(widthPct, 100 - leftPct)}%;background:${color};"></div></div>
+          <div class="dur">${(s.duration_ms || 0).toFixed(3)} ms</div>
+        `;
+        row.addEventListener("click", () => {
+          document.querySelectorAll(".row").forEach(r => r.classList.remove("active"));
+          row.classList.add("active");
+          document.getElementById("detailJson").textContent = JSON.stringify(s, null, 2);
+        });
+        rowsEl.appendChild(row);
+        if (i === 5 || (isErr && document.getElementById("detailJson").textContent.startsWith("Click"))) {
+          row.click();
+        }
+      });
+    }
+
+    document.getElementById("fileInput").addEventListener("change", (ev) => {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try { renderTrace(JSON.parse(reader.result)); } catch (e) { alert("Invalid JSON: " + e.message); }
+      };
+      reader.readAsText(f);
+    });
+
+    fetch("../traces/latest-trace.json")
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(renderTrace)
+      .catch(() => renderTrace(SAMPLE_TRACE));
+  </script>
+</body>
+</html>
