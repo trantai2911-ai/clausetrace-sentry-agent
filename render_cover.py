@@ -27,16 +27,16 @@ ax.text(0.05, 0.66, "ClauseTrace AI", color=TEXT, fontsize=34, fontweight="bold"
 ax.text(0.05, 0.51, "End-to-End OpenTelemetry gen_ai.* & Sentry Span Waterfall\nfor Multi-Agent Legal Contract Auditing & Fault Recovery", color="#CBD5E1", fontsize=13.5, linespacing=1.35)
 
 spans = [
-    ("gen_ai.invoke_agent  IntakeTriageAgent", 0.05, 0.28, 0.25, PURPLE),
-    ("gen_ai.handoff  ->  RiskAuditAgent", 0.31, 0.20, 0.25, PINK),
-    ("execute_tool  ETIMEDOUT -> Retry OK", 0.52, 0.24, 0.25, AMBER),
-    ("RemediationDrafterAgent  (OK)", 0.77, 0.18, 0.25, GREEN),
+    ("gen_ai.invoke_agent\nIntakeTriageAgent", 0.05, 0.20, 0.22, PURPLE),
+    ("gen_ai.handoff\n-> RiskAuditAgent", 0.28, 0.20, 0.22, PINK),
+    ("gen_ai.execute_tool\nETIMEDOUT -> Retry OK", 0.51, 0.21, 0.22, AMBER),
+    ("gen_ai.invoke_agent\nRemediationDrafter (OK)", 0.75, 0.20, 0.22, GREEN),
 ]
 for label, x, w, y, col in spans:
-    p = FancyBboxPatch((x, y), w, 0.13, boxstyle="round,pad=0.008,rounding_size=0.018",
+    p = FancyBboxPatch((x, y), w, 0.16, boxstyle="round,pad=0.008,rounding_size=0.018",
                        linewidth=1.6, edgecolor=col, facecolor=CARD)
     ax.add_patch(p)
-    ax.text(x + w / 2, y + 0.065, label, color=TEXT, fontsize=8.0, fontweight="bold", ha="center", va="center")
+    ax.text(x + w / 2, y + 0.08, label, color=TEXT, fontsize=8.4, fontweight="bold", ha="center", va="center", linespacing=1.35)
 
 ax.text(0.05, 0.09, "Zero-Dependency Interactive Trace Waterfall Viewer  |  @sentry/node Bridge  |  MIT Open Source", color=MUTED, fontsize=10)
 fig.savefig(OUT, dpi=100, bbox_inches="tight", pad_inches=0.08, facecolor=BG)
