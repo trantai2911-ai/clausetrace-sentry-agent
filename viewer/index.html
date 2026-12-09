@@ -3,77 +3,190 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ClauseTrace AI — Sentry OpenTelemetry gen_ai.* Trace Waterfall</title>
+  <title>ClauseTrace AI v2.0 — Sentry OpenTelemetry gen_ai.* Agent Trace Waterfall</title>
   <style>
     :root {
-      --bg: #0f1117;
-      --panel: #171a24;
-      --border: #2a2f42;
-      --text: #e6e9f2;
-      --muted: #8e96b0;
-      --agent: #7c5cff;
+      --bg: #0c0a14;
+      --panel: #151224;
+      --panel-2: #1c1830;
+      --border: #2c2646;
+      --text: #eef0f8;
+      --muted: #9892b6;
+      --agent: #8b5cf6;
+      --chat: #f59e0b;
       --tool: #22c55e;
       --handoff: #38bdf8;
       --err: #ef4444;
+      --pink: #ec4899;
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1d1438 0%, var(--bg) 52%);
+      color: var(--text);
+      padding: 24px 20px 48px;
+      line-height: 1.5;
     }
-    .wrap { max-width: 1120px; margin: 0 auto; }
-    h1 { margin: 0 0 6px; font-size: 24px; }
-    .sub { color: var(--muted); margin: 0 0 20px; font-size: 14px; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 20px; }
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
-    .card .lbl { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
-    .card .val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .eyebrow {
+      font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--pink); margin-bottom: 4px;
+    }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0; font-size: 14px; }
+    .sub code {
+      background: rgba(139,92,246,0.16); color: #d8c8ff; padding: 2px 6px; border-radius: 5px;
+      font-size: 12px;
+    }
+    .repo-link {
+      text-decoration: none; color: #ddd6fe; background: var(--panel-2);
+      border: 1px solid var(--border); padding: 8px 14px; border-radius: 8px;
+      font-size: 13px; font-weight: 600;
+    }
+    .repo-link:hover { border-color: var(--agent); }
+
+    .banner {
+      display: none;
+      background: linear-gradient(90deg, rgba(34,197,94,0.12), rgba(56,189,248,0.10));
+      border: 1px solid rgba(34,197,94,0.35);
+      border-radius: 12px; padding: 12px 16px; margin-bottom: 16px;
+      font-size: 13px; color: #dcfce7;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center;
+    }
+    .banner strong { color: #86efac; }
+    .banner .pill-stat {
+      background: rgba(12,10,20,0.65); border: 1px solid rgba(134,239,172,0.3);
+      border-radius: 999px; padding: 4px 10px; font-family: ui-monospace, monospace; font-size: 12px;
+    }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .scenario-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      background: var(--panel); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--text); border-color: #4f4678; }
+    .tab-btn.active {
+      background: rgba(139,92,246,0.22); color: #fff; border-color: var(--agent);
+      box-shadow: 0 0 0 1px rgba(139,92,246,0.4);
+    }
+    .tab-btn.fault.active {
+      background: rgba(239,68,68,0.18); border-color: var(--err);
+      box-shadow: 0 0 0 1px rgba(239,68,68,0.35);
+    }
+    .tab-btn.bloat.active {
+      background: rgba(245,158,11,0.18); border-color: var(--chat);
+      box-shadow: 0 0 0 1px rgba(245,158,11,0.35);
+    }
+    .file-wrap { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    input[type=file] { color: var(--muted); font-size: 12px; max-width: 210px; }
+
+    .cards {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px; margin-bottom: 18px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+    }
+    .card .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .card .val { font-size: 20px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
     .val.err { color: var(--err); }
     .val.ok { color: var(--tool); }
-    .board { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .val.warn { color: var(--chat); }
+
+    .board {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
     .board-head {
-      display: flex; justify-content: space-between; align-items: center; padding: 14px 18px;
-      border-bottom: 1px solid var(--border); font-weight: 600;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; padding: 13px 18px; border-bottom: 1px solid var(--border);
+      background: var(--panel-2); font-weight: 600; font-size: 13px;
     }
-    .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
-    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); font-weight: 500; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+
     .row {
-      display: grid; grid-template-columns: 340px 1fr 90px; align-items: center;
-      padding: 10px 18px; border-bottom: 1px solid #202436; cursor: pointer;
+      display: grid; grid-template-columns: minmax(320px, 430px) 1fr 120px; align-items: center;
+      gap: 12px; padding: 9px 18px; border-bottom: 1px solid #221d38; cursor: pointer; font-size: 13px;
     }
-    .row:hover { background: #1e2233; }
-    .row.active { background: #232840; }
+    .row:hover { background: #1c1831; }
+    .row.active { background: #261f42; }
+    .row-label { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .span-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .op-tag {
-      display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 5px;
-      font-family: ui-monospace, monospace; margin-right: 8px;
+      flex-shrink: 0; font-size: 11px; padding: 2px 6px; border-radius: 5px;
+      font-family: ui-monospace, monospace; font-weight: 600;
     }
-    .op-agent { background: rgba(124,92,255,0.2); color: #b8a5ff; }
-    .op-tool { background: rgba(34,197,94,0.2); color: #86efac; }
-    .op-handoff { background: rgba(56,189,248,0.2); color: #7dd3fc; }
-    .op-err { background: rgba(239,68,68,0.22); color: #fca5a5; }
-    .bar-track { position: relative; height: 18px; background: #11131d; border-radius: 4px; overflow: hidden; }
-    .bar { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; min-width: 6px; }
+    .op-agent { background: rgba(139,92,246,0.22); color: #c4b5fd; }
+    .op-chat { background: rgba(245,158,11,0.22); color: #fcd34d; }
+    .op-tool { background: rgba(34,197,94,0.20); color: #86efac; }
+    .op-handoff { background: rgba(56,189,248,0.20); color: #7dd3fc; }
+    .op-err { background: rgba(239,68,68,0.24); color: #fca5a5; }
+    .meta-badge {
+      flex-shrink: 0; font-size: 10px; font-family: ui-monospace, monospace;
+      padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,0.06);
+      color: var(--muted); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .bar-track { position: relative; height: 18px; background: #0e0c18; border-radius: 4px; overflow: hidden; }
+    .bar { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; min-width: 6px; }
     .dur { text-align: right; font-family: ui-monospace, monospace; font-size: 12px; color: var(--muted); }
+
     .detail {
-      margin-top: 18px; background: var(--panel); border: 1px solid var(--border);
+      margin-top: 16px; background: var(--panel); border: 1px solid var(--border);
       border-radius: 12px; padding: 16px 18px;
     }
-    pre {
-      margin: 10px 0 0; background: #0c0e14; border: 1px solid var(--border);
-      border-radius: 8px; padding: 12px; overflow: auto; font-size: 12px; color: #cbd5e1;
+    .detail-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
-    .controls { display: flex; gap: 10px; margin-bottom: 14px; align-items: center; }
-    input[type=file] { color: var(--muted); font-size: 13px; }
+    .detail-sub { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; }
+    pre {
+      margin: 10px 0 0; background: #0a0812; border: 1px solid var(--border);
+      border-radius: 8px; padding: 12px; overflow: auto; font-size: 12px; color: #d6dcf0;
+      max-height: 360px;
+    }
+    @media (max-width: 820px) {
+      .row { grid-template-columns: 1fr 90px; }
+      .bar-track { display: none; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>ClauseTrace AI — Agent Trace Waterfall</h1>
-    <p class="sub">Sentry AI Agent Monitoring (<code>gen_ai.invoke_agent</code>, <code>gen_ai.execute_tool</code>, <code>gen_ai.handoff</code>) · Fault Injection &amp; Retry Inspector</p>
+    <div class="top">
+      <div>
+        <div class="eyebrow">DEV.to × Sentry Agent Tracing Challenge · v2.0</div>
+        <h1>ClauseTrace AI — Sentry Agent Trace Waterfall</h1>
+        <p class="sub">
+          OpenTelemetry <code>gen_ai.invoke_agent</code> · <code>gen_ai.chat</code> · <code>gen_ai.execute_tool</code> · <code>gen_ai.handoff</code>
+          with 10-rule legal risk audit, <code>ETIMEDOUT</code> fault-recovery &amp; handoff token-bloat diagnostics
+        </p>
+      </div>
+      <a class="repo-link" href="https://github.com/trantai2911-ai/clausetrace-sentry-agent" target="_blank" rel="noopener">
+        GitHub Repo (MIT) ↗
+      </a>
+    </div>
 
-    <div class="controls">
-      <label style="font-size:13px;color:var(--muted)">Load trace JSON:</label>
-      <input type="file" id="fileInput" accept=".json" />
+    <div class="banner" id="diffBanner" style="display:none;"></div>
+
+    <div class="toolbar">
+      <div class="scenario-tabs">
+        <button class="tab-btn fault active" data-scenario="fault">1. Fault &amp; Retry (ETIMEDOUT)</button>
+        <button class="tab-btn bloat" data-scenario="bloat">2. Handoff Token Bloat (BEFORE)</button>
+        <button class="tab-btn" data-scenario="healthy">3. Compact Handoff (AFTER)</button>
+      </div>
+      <div class="file-wrap">
+        <label for="fileInput">Load custom trace JSON:</label>
+        <input type="file" id="fileInput" accept=".json" />
+      </div>
     </div>
 
     <div class="cards" id="cards"></div>
@@ -83,6 +196,7 @@
         <span id="traceTitle">Trace Waterfall</span>
         <div class="legend">
           <span><i class="dot" style="background:var(--agent)"></i>invoke_agent</span>
+          <span><i class="dot" style="background:var(--chat)"></i>chat</span>
           <span><i class="dot" style="background:var(--tool)"></i>execute_tool</span>
           <span><i class="dot" style="background:var(--handoff)"></i>handoff</span>
           <span><i class="dot" style="background:var(--err)"></i>error</span>
@@ -91,39 +205,53 @@
       <div id="rows"></div>
     </div>
 
-    <div class="detail" id="detail">
-      <strong>Span Attributes &amp; Error Context</strong>
-      <pre id="detailJson">Click any span row above to inspect its OpenTelemetry gen_ai.* attributes.</pre>
+    <div class="detail">
+      <div class="detail-head">
+        <strong>Span Attributes &amp; Sentry Error Context</strong>
+        <span class="detail-sub" id="detailMeta">Click any span above to inspect OpenTelemetry gen_ai.* attributes</span>
+      </div>
+      <pre id="detailJson">Loading trace...</pre>
     </div>
   </div>
 
   <script>
-    const SAMPLE_TRACE = {
-      trace_id: "9ba6516a945402f5bfc9f14b4b863227",
-      service: "clausetrace-agents",
-      live_sentry_connected: false,
-      total_spans: 10,
-      error_count: 1,
-      total_input_tokens: 344,
-      total_output_tokens: 313,
-      spans: [
-        { span_id: "cdc08eb494c3cbfe", parent_span_id: null, op: "gen_ai.invoke_agent", name: "invoke_agent ClauseTraceOrchestrator", status: "ok", start_offset_ms: 0, duration_ms: 2.205, attributes: { "gen_ai.agent.name": "ClauseTraceOrchestrator", "clausetrace.final_grade": "CRITICAL" } },
-        { span_id: "24d5ac6ab7ca4064", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.invoke_agent", name: "invoke_agent IntakeTriageAgent", status: "ok", start_offset_ms: 0.05, duration_ms: 0.345, attributes: { "gen_ai.usage.input_tokens": 57, "gen_ai.usage.output_tokens": 28 } },
-        { span_id: "9c6970f73a48d045", parent_span_id: "24d5ac6ab7ca4064", op: "gen_ai.execute_tool", name: "execute_tool extract_clauses", status: "ok", start_offset_ms: 0.12, duration_ms: 0.166, attributes: { "gen_ai.tool.name": "extract_clauses", "gen_ai.tool.output_count": 2 } },
-        { span_id: "dfc8bc2a82011bcb", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.handoff", name: "handoff IntakeTriageAgent -> RiskAuditAgent", status: "ok", start_offset_ms: 0.42, duration_ms: 0.027, attributes: { "gen_ai.handoff.items": 2 } },
-        { span_id: "02dce6076e71189c", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.invoke_agent", name: "invoke_agent RiskAuditAgent", status: "ok", start_offset_ms: 0.46, duration_ms: 1.081, attributes: { "gen_ai.usage.input_tokens": 137, "gen_ai.usage.output_tokens": 150, "clausetrace.risk_score": 95 } },
-        { span_id: "38719830121bf6c4", parent_span_id: "02dce6076e71189c", op: "gen_ai.execute_tool", name: "execute_tool scan_legal_redlines (attempt 1)", status: "internal_error", start_offset_ms: 0.52, duration_ms: 0.132, attributes: { "gen_ai.tool.attempt": 1 }, error: { name: "Error", message: "Simulated policy-store timeout (ETIMEDOUT) on attempt 1" } },
-        { span_id: "235f72e672b25531", parent_span_id: "02dce6076e71189c", op: "gen_ai.execute_tool", name: "execute_tool scan_legal_redlines (attempt 2)", status: "ok", start_offset_ms: 0.72, duration_ms: 0.241, attributes: { "gen_ai.tool.attempt": 2, "gen_ai.tool.flags_found": 3 } },
-        { span_id: "b11e409d7a3110ab", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.handoff", name: "handoff RiskAuditAgent -> RemediationDrafterAgent", status: "ok", start_offset_ms: 1.56, duration_ms: 0.022, attributes: { "gen_ai.handoff.risk_score": 95 } },
-        { span_id: "e8f3a11092cd87b2", parent_span_id: "cdc08eb494c3cbfe", op: "gen_ai.invoke_agent", name: "invoke_agent RemediationDrafterAgent", status: "ok", start_offset_ms: 1.60, duration_ms: 0.56, attributes: { "gen_ai.usage.input_tokens": 150, "gen_ai.usage.output_tokens": 135 } },
-        { span_id: "f902d7c410ab345e", parent_span_id: "e8f3a11092cd87b2", op: "gen_ai.execute_tool", name: "execute_tool draft_fallback_clauses", status: "ok", start_offset_ms: 1.72, duration_ms: 0.31, attributes: { "gen_ai.tool.name": "draft_fallback_clauses", "gen_ai.tool.redlines_drafted": 3 } }
-      ]
+    const SCENARIO_FILES = {
+      fault: '../traces/fault-recovery-trace.json',
+      bloat: '../traces/handoff-bloat-trace.json',
+      healthy: '../traces/healthy-trace.json',
     };
+
+    const cache = {};
+
+    function getOpStyle(s) {
+      if (s.status && s.status !== 'ok') return { color: 'var(--err)', tag: 'op-err', label: 'error' };
+      if (s.op === 'gen_ai.chat') return { color: 'var(--chat)', tag: 'op-chat', label: 'chat' };
+      if (s.op === 'gen_ai.execute_tool') return { color: 'var(--tool)', tag: 'op-tool', label: 'execute_tool' };
+      if (s.op === 'gen_ai.handoff') return { color: 'var(--handoff)', tag: 'op-handoff', label: 'handoff' };
+      return { color: 'var(--agent)', tag: 'op-agent', label: 'invoke_agent' };
+    }
+
+    function getInlineBadge(s) {
+      const a = s.attributes || {};
+      if (s.op === 'gen_ai.chat' && a['gen_ai.usage.total_tokens']) {
+        return `${a['gen_ai.usage.input_tokens']} in / ${a['gen_ai.usage.output_tokens']} out tok`;
+      }
+      if (s.op === 'gen_ai.handoff' && a['clausetrace.handoff.payload_bytes']) {
+        return `${a['clausetrace.handoff.mode'] || 'std'} · ${a['clausetrace.handoff.payload_bytes']} B`;
+      }
+      if (s.status && s.status !== 'ok') {
+        return (s.error && s.error.code) || 'FAULT';
+      }
+      if (s.op === 'gen_ai.execute_tool' && a['gen_ai.tool.attempt']) {
+        return `attempt ${a['gen_ai.tool.attempt']}`;
+      }
+      return '';
+    }
 
     function renderTrace(data) {
       const spans = data.spans || [];
+      const byId = new Map(spans.map((s) => [s.span_id, s]));
       const depthMap = new Map();
-      const byId = new Map(spans.map(s => [s.span_id, s]));
       const getDepth = (s) => {
         if (!s || !s.parent_span_id || !byId.has(s.parent_span_id)) return 0;
         if (depthMap.has(s.span_id)) return depthMap.get(s.span_id);
@@ -132,65 +260,140 @@
         return d;
       };
 
-      const minStart = Math.min(...spans.map(s => s.start_offset_ms || 0), 0);
-      const maxEnd = Math.max(...spans.map(s => (s.start_offset_ms || 0) + (s.duration_ms || 0.01)), 0.1);
-      const totalSpan = Math.max(maxEnd - minStart, 0.1);
+      const minStart = Math.min(...spans.map((s) => s.start_offset_ms || 0), 0);
+      const maxEnd = Math.max(...spans.map((s) => (s.start_offset_ms || 0) + (s.duration_ms || 0.1)), 1);
+      const totalSpan = Math.max(maxEnd - minStart, 1);
 
-      document.getElementById("traceTitle").textContent = `Trace ${data.trace_id || "local"} · ${data.service || "clausetrace-agents"}`;
-      document.getElementById("cards").innerHTML = `
+      const isBloat = data.scenario === 'handoff-bloat-before';
+      document.getElementById('traceTitle').textContent =
+        `Trace ${(data.trace_id || 'local').slice(0, 16)}… · conv=${data.conversation_id || 'n/a'} · scenario=${data.scenario || 'custom'}`;
+
+      const costPer10k = ((data.estimated_cost_usd || 0) * 10000).toFixed(2);
+      document.getElementById('cards').innerHTML = `
         <div class="card"><div class="lbl">Total Spans</div><div class="val">${data.total_spans ?? spans.length}</div></div>
         <div class="card"><div class="lbl">Captured Faults</div><div class="val ${data.error_count ? 'err' : 'ok'}">${data.error_count ?? 0}</div></div>
-        <div class="card"><div class="lbl">Input Tokens</div><div class="val">${data.total_input_tokens ?? 0}</div></div>
+        <div class="card"><div class="lbl">Total Latency</div><div class="val">${(data.total_duration_ms ?? totalSpan).toFixed(1)} ms</div></div>
+        <div class="card"><div class="lbl">Input Tokens</div><div class="val ${isBloat ? 'warn' : ''}">${data.total_input_tokens ?? 0}</div></div>
         <div class="card"><div class="lbl">Output Tokens</div><div class="val">${data.total_output_tokens ?? 0}</div></div>
-        <div class="card"><div class="lbl">Sentry Live DSN</div><div class="val ${data.live_sentry_connected ? 'ok' : ''}">${data.live_sentry_connected ? 'LIVE' : 'LOCAL'}</div></div>
+        <div class="card"><div class="lbl">Handoff Payload</div><div class="val ${isBloat ? 'warn' : 'ok'}">${data.total_handoff_bytes ?? 0} B</div></div>
+        <div class="card"><div class="lbl">Est. Cost / 10k Runs</div><div class="val ${isBloat ? 'warn' : 'ok'}">$${costPer10k}</div></div>
       `;
 
-      const rowsEl = document.getElementById("rows");
-      rowsEl.innerHTML = "";
-      spans.forEach((s, i) => {
-        const depth = getDepth(s);
-        const isErr = s.status && s.status !== "ok";
-        const color = isErr ? "var(--err)" : s.op.includes("tool") ? "var(--tool)" : s.op.includes("handoff") ? "var(--handoff)" : "var(--agent)";
-        const tagClass = isErr ? "op-err" : s.op.includes("tool") ? "op-tool" : s.op.includes("handoff") ? "op-handoff" : "op-agent";
-        const leftPct = (((s.start_offset_ms || 0) - minStart) / totalSpan) * 100;
-        const widthPct = Math.max(((s.duration_ms || 0.01) / totalSpan) * 100, 1.5);
+      const rowsEl = document.getElementById('rows');
+      rowsEl.innerHTML = '';
+      let defaultSelected = null;
 
-        const row = document.createElement("div");
-        row.className = "row";
+      spans.forEach((s) => {
+        const depth = getDepth(s);
+        const style = getOpStyle(s);
+        const badge = getInlineBadge(s);
+        const leftPct = (((s.start_offset_ms || 0) - minStart) / totalSpan) * 100;
+        const widthPct = Math.max(((s.duration_ms || 0.2) / totalSpan) * 100, 1.4);
+
+        const row = document.createElement('div');
+        row.className = 'row';
         row.innerHTML = `
-          <div style="padding-left:${depth * 18}px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-            <span class="op-tag ${tagClass}">${s.op.replace('gen_ai.', '')}</span>
-            <span>${s.name}</span>
+          <div class="row-label" style="padding-left:${depth * 18}px;">
+            <span class="op-tag ${style.tag}">${style.label}</span>
+            <span class="span-name" title="${s.name}">${s.name}</span>
+            ${badge ? `<span class="meta-badge">${badge}</span>` : ''}
           </div>
-          <div class="bar-track"><div class="bar" style="left:${leftPct}%;width:${Math.min(widthPct, 100 - leftPct)}%;background:${color};"></div></div>
-          <div class="dur">${(s.duration_ms || 0).toFixed(3)} ms</div>
+          <div class="bar-track">
+            <div class="bar" style="left:${leftPct}%;width:${Math.min(widthPct, 100 - leftPct)}%;background:${style.color};"></div>
+          </div>
+          <div class="dur">${(s.duration_ms || 0).toFixed(2)} ms</div>
         `;
-        row.addEventListener("click", () => {
-          document.querySelectorAll(".row").forEach(r => r.classList.remove("active"));
-          row.classList.add("active");
-          document.getElementById("detailJson").textContent = JSON.stringify(s, null, 2);
+        row.addEventListener('click', () => {
+          document.querySelectorAll('.row').forEach((r) => r.classList.remove('active'));
+          row.classList.add('active');
+          document.getElementById('detailMeta').textContent = `${s.op} · span_id=${s.span_id} · status=${s.status}`;
+          document.getElementById('detailJson').textContent = JSON.stringify(s, null, 2);
         });
         rowsEl.appendChild(row);
-        if (i === 5 || (isErr && document.getElementById("detailJson").textContent.startsWith("Click"))) {
-          row.click();
-        }
+
+        if (!defaultSelected && s.status && s.status !== 'ok') defaultSelected = row;
+        if (!defaultSelected && isBloat && s.op === 'gen_ai.handoff') defaultSelected = row;
       });
+
+      (defaultSelected || rowsEl.firstChild)?.click();
     }
 
-    document.getElementById("fileInput").addEventListener("change", (ev) => {
+    async function loadScenario(key) {
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.scenario === key);
+      });
+      if (cache[key]) {
+        renderTrace(cache[key]);
+        return;
+      }
+      const res = await fetch(SCENARIO_FILES[key]);
+      if (!res.ok) throw new Error(`HTTP ${res.status} loading ${SCENARIO_FILES[key]}`);
+      const json = await res.json();
+      cache[key] = json;
+      renderTrace(json);
+    }
+
+    async function updateDiffBanner() {
+      try {
+        const [bloat, healthy] = await Promise.all([
+          fetch(SCENARIO_FILES.bloat).then((r) => r.json()),
+          fetch(SCENARIO_FILES.healthy).then((r) => r.json()),
+        ]);
+        cache.bloat = bloat;
+        cache.healthy = healthy;
+        const tokSavedPct = (((bloat.total_tokens - healthy.total_tokens) / bloat.total_tokens) * 100).toFixed(1);
+        const bytesSavedPct = (((bloat.total_handoff_bytes - healthy.total_handoff_bytes) / bloat.total_handoff_bytes) * 100).toFixed(1);
+        const mult = (bloat.total_tokens / healthy.total_tokens).toFixed(2);
+        const banner = document.getElementById('diffBanner');
+        banner.innerHTML = `
+          <div>
+            <strong>Sentry Trace Optimization Verified (Before vs After):</strong>
+            Replacing bloated <code>gen_ai.handoff</code> transcripts with compact structured indices cut token spend by <strong>-${tokSavedPct}%</strong> (${mult}× fewer tokens) and handoff payload size by <strong>-${bytesSavedPct}%</strong>.
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="pill-stat">${bloat.total_tokens} → ${healthy.total_tokens} tokens</span>
+            <span class="pill-stat">${bloat.total_handoff_bytes} B → ${healthy.total_handoff_bytes} B</span>
+          </div>
+        `;
+        banner.style.display = 'flex';
+      } catch {
+        // Fallback when opened locally via file:// without HTTP server
+      }
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        loadScenario(btn.dataset.scenario).catch((err) => {
+          document.getElementById('detailJson').textContent =
+            `Could not fetch scenario file (${err.message}). Use the file picker above to load any JSON from traces/.`;
+        });
+      });
+    });
+
+    document.getElementById('fileInput').addEventListener('change', (ev) => {
       const f = ev.target.files[0];
       if (!f) return;
       const reader = new FileReader();
       reader.onload = () => {
-        try { renderTrace(JSON.parse(reader.result)); } catch (e) { alert("Invalid JSON: " + e.message); }
+        try {
+          renderTrace(JSON.parse(reader.result));
+        } catch (e) {
+          alert('Invalid JSON: ' + e.message);
+        }
       };
       reader.readAsText(f);
     });
 
-    fetch("../traces/latest-trace.json")
-      .then(r => r.ok ? r.json() : Promise.reject())
-      .then(renderTrace)
-      .catch(() => renderTrace(SAMPLE_TRACE));
+    updateDiffBanner();
+    loadScenario('fault').catch(() => {
+      fetch('../traces/latest-trace.json')
+        .then((r) => r.json())
+        .then(renderTrace)
+        .catch(() => {
+          document.getElementById('detailJson').textContent =
+            'Run `npm run demo:all` and serve over HTTP (or upload a file from traces/ above).';
+        });
+    });
   </script>
 </body>
 </html>

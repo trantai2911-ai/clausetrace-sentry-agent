@@ -1,0 +1,301 @@
+{
+  "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+  "conversation_id": "conv_f94f684c664d",
+  "service": "clausetrace-agents",
+  "scenario": "healthy-compact",
+  "created_at": "2026-12-09T07:17:43.272Z",
+  "live_sentry_connected": false,
+  "total_spans": 13,
+  "error_count": 0,
+  "total_duration_ms": 239.558,
+  "total_input_tokens": 569,
+  "total_output_tokens": 645,
+  "total_tokens": 1214,
+  "total_handoff_bytes": 956,
+  "estimated_cost_usd": 0.007872,
+  "span_counts_by_op": {
+    "gen_ai.invoke_agent": 4,
+    "gen_ai.execute_tool": 4,
+    "gen_ai.chat": 3,
+    "gen_ai.handoff": 2
+  },
+  "spans": [
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "85875a82a56d965f",
+      "parent_span_id": null,
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent ClauseTraceOrchestrator",
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.agent.name": "ClauseTraceOrchestrator",
+        "gen_ai.system": "clausetrace-deterministic",
+        "gen_ai.request.model": "clausetrace-orchestrator-v2",
+        "gen_ai.request.available_tools": "[\"extract_clauses\",\"scan_legal_redlines\",\"hash_clause\",\"draft_fallback_clauses\"]",
+        "clausetrace.handoff_mode": "compact",
+        "clausetrace.fault_injection": false,
+        "clausetrace.final_grade": "CRITICAL",
+        "clausetrace.findings_count": 9,
+        "clausetrace.handoff_payload_bytes": 956,
+        "gen_ai.usage.total_tokens": 1214
+      },
+      "status": "ok",
+      "start_offset_ms": 2.753,
+      "duration_ms": 236.805,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "8a225f312bce8478",
+      "parent_span_id": "85875a82a56d965f",
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent IntakeTriageAgent",
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.agent.name": "IntakeTriageAgent",
+        "gen_ai.system": "clausetrace-deterministic",
+        "gen_ai.request.model": "clausetrace-triage-v2",
+        "gen_ai.request.available_tools": "[\"extract_clauses\"]",
+        "gen_ai.usage.total_tokens": 327,
+        "clausetrace.clauses_extracted": 5
+      },
+      "status": "ok",
+      "start_offset_ms": 3.345,
+      "duration_ms": 49.959,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "a00246299f35cd86",
+      "parent_span_id": "8a225f312bce8478",
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool extract_clauses",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.tool.name": "extract_clauses",
+        "gen_ai.tool.call.id": "call_extract_0ee29821",
+        "gen_ai.tool.input_chars": 798,
+        "gen_ai.tool.success": true,
+        "gen_ai.tool.output_count": 5
+      },
+      "status": "ok",
+      "start_offset_ms": 3.971,
+      "duration_ms": 19.618,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "b43d59c5a0d35249",
+      "parent_span_id": "8a225f312bce8478",
+      "op": "gen_ai.chat",
+      "name": "chat clausetrace-triage-v2",
+      "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.system": "clausetrace-deterministic",
+        "gen_ai.request.model": "clausetrace-triage-v2",
+        "gen_ai.request.temperature": 0,
+        "gen_ai.response.model": "clausetrace-triage-v2",
+        "gen_ai.usage.input_tokens": 253,
+        "gen_ai.usage.output_tokens": 74,
+        "gen_ai.usage.total_tokens": 327
+      },
+      "status": "ok",
+      "start_offset_ms": 23.774,
+      "duration_ms": 29.498,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "ed7d8ca7ab627428",
+      "parent_span_id": "85875a82a56d965f",
+      "op": "gen_ai.handoff",
+      "name": "handoff IntakeTriageAgent -> RiskAuditAgent",
+      "attributes": {
+        "gen_ai.operation.name": "handoff",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.agent.source": "IntakeTriageAgent",
+        "gen_ai.agent.target": "RiskAuditAgent",
+        "clausetrace.handoff.mode": "compact",
+        "clausetrace.handoff.items": 5,
+        "clausetrace.handoff.payload_bytes": 255
+      },
+      "status": "ok",
+      "start_offset_ms": 53.411,
+      "duration_ms": 15.79,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "dfb1ebf827d0e570",
+      "parent_span_id": "85875a82a56d965f",
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent RiskAuditAgent",
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.agent.name": "RiskAuditAgent",
+        "gen_ai.system": "clausetrace-deterministic",
+        "gen_ai.request.model": "clausetrace-auditor-v2",
+        "gen_ai.request.available_tools": "[\"scan_legal_redlines\",\"hash_clause\"]",
+        "gen_ai.usage.total_tokens": 276,
+        "clausetrace.risk_score": 100,
+        "clausetrace.recovered_from_fault": false
+      },
+      "status": "ok",
+      "start_offset_ms": 69.49,
+      "duration_ms": 92.261,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "a6c0f2a7d273020f",
+      "parent_span_id": "dfb1ebf827d0e570",
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool scan_legal_redlines",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.tool.name": "scan_legal_redlines",
+        "gen_ai.tool.call.id": "call_scan_a1_39b2dac8",
+        "gen_ai.tool.attempt": 1,
+        "clausetrace.rules_evaluated": 10,
+        "gen_ai.tool.success": true,
+        "gen_ai.tool.findings_count": 9
+      },
+      "status": "ok",
+      "start_offset_ms": 69.945,
+      "duration_ms": 30.064,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "e33127c035c07e2b",
+      "parent_span_id": "dfb1ebf827d0e570",
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool hash_clause",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.tool.name": "hash_clause",
+        "gen_ai.tool.call.id": "call_hash_121bfd5c",
+        "gen_ai.tool.success": true,
+        "gen_ai.tool.digest_prefix": "559fbd835405"
+      },
+      "status": "ok",
+      "start_offset_ms": 100.108,
+      "duration_ms": 19.868,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "d6c1a25691ccdd38",
+      "parent_span_id": "dfb1ebf827d0e570",
+      "op": "gen_ai.chat",
+      "name": "chat clausetrace-auditor-v2",
+      "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.system": "clausetrace-deterministic",
+        "gen_ai.request.model": "clausetrace-auditor-v2",
+        "gen_ai.request.temperature": 0,
+        "clausetrace.handoff.mode": "compact",
+        "gen_ai.response.model": "clausetrace-auditor-v2",
+        "gen_ai.usage.input_tokens": 92,
+        "gen_ai.usage.output_tokens": 184,
+        "gen_ai.usage.total_tokens": 276
+      },
+      "status": "ok",
+      "start_offset_ms": 120.101,
+      "duration_ms": 41.617,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "a503b9c38552753c",
+      "parent_span_id": "85875a82a56d965f",
+      "op": "gen_ai.handoff",
+      "name": "handoff RiskAuditAgent -> RemediationDrafterAgent",
+      "attributes": {
+        "gen_ai.operation.name": "handoff",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.agent.source": "RiskAuditAgent",
+        "gen_ai.agent.target": "RemediationDrafterAgent",
+        "clausetrace.handoff.mode": "compact",
+        "clausetrace.handoff.payload_bytes": 701,
+        "clausetrace.risk_score": 100
+      },
+      "status": "ok",
+      "start_offset_ms": 162.271,
+      "duration_ms": 14.923,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "38598a9840ec8b07",
+      "parent_span_id": "85875a82a56d965f",
+      "op": "gen_ai.invoke_agent",
+      "name": "invoke_agent RemediationDrafterAgent",
+      "attributes": {
+        "gen_ai.operation.name": "invoke_agent",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.agent.name": "RemediationDrafterAgent",
+        "gen_ai.system": "clausetrace-deterministic",
+        "gen_ai.request.model": "clausetrace-drafter-v2",
+        "gen_ai.request.available_tools": "[\"draft_fallback_clauses\"]",
+        "gen_ai.usage.total_tokens": 611,
+        "clausetrace.final_grade": "CRITICAL"
+      },
+      "status": "ok",
+      "start_offset_ms": 177.324,
+      "duration_ms": 61.944,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "ee6b557944b9e919",
+      "parent_span_id": "38598a9840ec8b07",
+      "op": "gen_ai.execute_tool",
+      "name": "execute_tool draft_fallback_clauses",
+      "attributes": {
+        "gen_ai.operation.name": "execute_tool",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.tool.name": "draft_fallback_clauses",
+        "gen_ai.tool.call.id": "call_draft_a08820b0",
+        "gen_ai.tool.success": true,
+        "gen_ai.tool.redlines_drafted": 9
+      },
+      "status": "ok",
+      "start_offset_ms": 177.638,
+      "duration_ms": 31.197,
+      "error": null
+    },
+    {
+      "trace_id": "551fe80ec373bd2b6e4ce9f54fc52a65",
+      "span_id": "f9fd6197a8466502",
+      "parent_span_id": "38598a9840ec8b07",
+      "op": "gen_ai.chat",
+      "name": "chat clausetrace-drafter-v2",
+      "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.conversation.id": "conv_f94f684c664d",
+        "gen_ai.system": "clausetrace-deterministic",
+        "gen_ai.request.model": "clausetrace-drafter-v2",
+        "gen_ai.request.temperature": 0,
+        "clausetrace.handoff.mode": "compact",
+        "gen_ai.response.model": "clausetrace-drafter-v2",
+        "gen_ai.usage.input_tokens": 224,
+        "gen_ai.usage.output_tokens": 387,
+        "gen_ai.usage.total_tokens": 611
+      },
+      "status": "ok",
+      "start_offset_ms": 208.906,
+      "duration_ms": 30.319,
+      "error": null
+    }
+  ],
+  "errors": []
+}

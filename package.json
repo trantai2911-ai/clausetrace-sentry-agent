@@ -1,18 +1,20 @@
 {
   "name": "clausetrace-sentry-agents",
-  "version": "1.0.0",
-  "description": "Multi-agent legal clause auditing pipeline instrumented with Sentry AI Agent Tracing (gen_ai.invoke_agent, gen_ai.execute_tool, gen_ai.handoff, error capture & local waterfall visualizer)",
+  "version": "2.0.0",
+  "description": "Multi-agent legal clause auditing pipeline instrumented with Sentry AI Agent Monitoring (gen_ai.invoke_agent, gen_ai.chat, gen_ai.execute_tool, gen_ai.handoff, fault recovery & handoff token-bloat diagnostics)",
   "type": "module",
   "license": "MIT",
   "scripts": {
     "demo": "node src/run-pipeline.mjs",
     "demo:fault": "node src/run-pipeline.mjs --inject-fault",
+    "demo:bloat": "node src/run-pipeline.mjs --bloated-handoff",
+    "demo:all": "node src/run-pipeline.mjs --generate-all",
     "test": "node --test test/*.test.mjs"
   },
-  "optionalDependencies": {
-    "@sentry/node": "^9.0.0"
+  "dependencies": {
+    "@sentry/node": "^11.24.0"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   }
 }
