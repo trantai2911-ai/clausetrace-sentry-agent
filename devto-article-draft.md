@@ -32,7 +32,17 @@ The pipeline delegates work across three specialized agents under a root orchest
 2. **`RiskAuditAgent`** — runs `execute_tool scan_legal_redlines` (10 deterministic policy checks + optional `--inject-fault` `ETIMEDOUT` simulation with automatic traced retry), fingerprints the contract via `execute_tool hash_clause` (SHA-256), and ranks severity in `chat clausetrace-auditor-v2`.
 3. **`RemediationDrafterAgent`** — generates concrete fallback negotiation redlines via `execute_tool draft_fallback_clauses` and synthesizes the final risk grade in `chat clausetrace-drafter-v2`.
 
-### Complete 14-Span Sentry AI Agent Waterfall (`--inject-fault`)
+### Live Sentry AI Agents Trace Waterfall (Captured via `@sentry/node` v11)
+
+Below is the real 40-span trace captured in **Sentry Cloud (`clausetrace-agents`, release `2.0.0`)** across all three runs — showing the red **`gen_ai.execute_tool — execute_tool scan_legal_redlines`** failure (`89.96ms · 96% slower than avg 45.83ms`, linked directly to Sentry issue `CLAUSETRACE-AGENTS-1` with `Simulated policy-store timeout (ETIMEDOUT)`) sitting right above the succeeding retry span (`32.41ms`):
+
+![Live Sentry Trace Waterfall showing ClauseTrace AI nested gen_ai.* spans, ETIMEDOUT tool failure, and retry recovery](https://raw.githubusercontent.com/trantai2911-ai/clausetrace-sentry-agent/main/docs/sentry-live-waterfall.png)
+
+And here is Sentry's native **AI Agents Overview Dashboard** aggregating all **12 agent runs**, **9 LLM calls**, **7,296 tokens** (broken down by model: `clausetrace-drafter-v2`, `clausetrace-auditor-v2`, `clausetrace-triage-v2`), and **13 tool calls** directly from our OpenTelemetry `gen_ai.*` spans:
+
+![Live Sentry AI Agents Overview Dashboard showing 12 Agent Runs, 9 LLM Calls, 7,296 Tokens Used, and 13 Tool Calls](https://raw.githubusercontent.com/trantai2911-ai/clausetrace-sentry-agent/main/docs/sentry-ai-agents-dashboard.png)
+
+### Complete 14-Span Fault-Recovery Hierarchy (`--inject-fault`)
 
 ```text
 gen_ai.invoke_agent  ClauseTraceOrchestrator (conv_id, available_tools, total_tokens=1214, grade=CRITICAL)
@@ -127,6 +137,6 @@ npm run demo:fault
 <!--
 PRE-PUBLISH CHECKLIST (before switching published: true on DEV.to):
 1. Verify exact official DEV Challenge tags & prompt requirements after Dec 9 challenge launch on https://dev.to/challenges/sentry-2026-12-02
-2. Optional: Paste free Sentry.io DSN into local gitignored .env, run `npm run demo:all`, and embed a live Sentry AI Agents Dashboard screenshot
+2. Live Sentry AI Agents Dashboard + Trace Waterfall screenshots ALREADY embedded above (docs/sentry-live-waterfall.png & docs/sentry-ai-agents-dashboard.png)!
 3. Switch `published: true` and submit before December 27, 2026
 -->

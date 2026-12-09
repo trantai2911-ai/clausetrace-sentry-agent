@@ -14,6 +14,14 @@ Traditional HTTP APM sees a multi-agent workflow return `200 OK` in `~280 ms` an
 
 **ClauseTrace AI** instruments a 3-agent legal contract risk-auditing pipeline end-to-end with **Sentry AI Agent Monitoring (`@sentry/node` v11)** using OpenTelemetry `gen_ai.*` semantic conventions so both problems jump off the waterfall immediately.
 
+## Live Sentry AI Agents Monitoring Evidence
+
+### 1. Live Sentry Trace Waterfall (`ETIMEDOUT` Tool Fault → Automatic Retry Recovery)
+![Live Sentry Trace Waterfall](./docs/sentry-live-waterfall.png)
+
+### 2. Live Sentry AI Agents Overview Dashboard (`12` Agent Runs · `9` LLM Calls · `7,296` Tokens · `13` Tool Calls)
+![Live Sentry AI Agents Overview Dashboard](./docs/sentry-ai-agents-dashboard.png)
+
 ## Architecture & Sentry `gen_ai.*` Span Hierarchy
 
 ```text
